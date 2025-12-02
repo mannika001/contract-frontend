@@ -1,0 +1,67 @@
+
+.legal-doc-container {
+  margin-top: 20px;
+  animation: fadeIn 0.4s ease-in-out;
+}
+
+.legal-doc-header {
+  display: flex;
+  align-items: center;
+
+  margin-bottom: 12px;
+}
+
+.legal-doc-header h2 {
+  font-size: 24px;
+  font-weight: 600;
+  color: #222;
+  margin: 0;
+}
+
+.download-btn {
+  background: #1a73e8;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  font-size: 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: 0.2s ease;
+  margin-left: 10px
+}
+
+.download-btn:hover {
+  background: #155cc0;
+  transform: translateY(-1px);
+}
+
+.download-btn:active {
+  transform: scale(0.97);
+}
+
+.legal-doc-box {
+  white-space: pre-wrap;
+  line-height: 1.65;
+  font-size: 15px;
+  padding: 22px;
+  border: 1px solid #d6d6d6;
+  border-radius: 10px;
+  background: #fafafa;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  color: #333;
+ 
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

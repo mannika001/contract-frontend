@@ -1,26 +1,42 @@
-import React from 'react';
-import logo from './logo.svg';
-import './App.css';
+import React, { useRef, useState } from "react";
+import Navbar from "./Components/Navbar";
+import ContractForm from "./Components/ContractForm";
+import LegalDocView from "./Components/LegalDocView";
+import { Toaster } from "react-hot-toast";
 
-function App() {
+type Tab = "form" | "legalDoc";
+
+const App: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<Tab>("form");
+  const [contract, setContract] = useState<string>("");
+
+  const docRef = useRef<HTMLDivElement | null>(null);
+
+  const goToDoc = () => {
+    setActiveTab("legalDoc");
+    setTimeout(() => {
+      docRef.current?.scrollIntoView({ behavior: "smooth" });
+    }, 300);
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div>
+      <Toaster position="top-right" />
+      <Navbar active={activeTab} setActive={setActiveTab} />
+
+      <div style={{ padding: "20px" }}>
+        {activeTab === "form" && (
+          <ContractForm setContract={setContract} goToDoc={goToDoc} />
+        )}
+
+        {activeTab === "legalDoc" && (
+          <div ref={docRef}>
+            <LegalDocView contract={contract} />
+          </div>
+        )}
+      </div>
     </div>
   );
-}
+};
 
 export default App;
