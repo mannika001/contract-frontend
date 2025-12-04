@@ -24,41 +24,71 @@ const ContractForm: React.FC<ContractFormProps> = ({ setContract, goToDoc }) => 
     setForm(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
+ const handleSubmit = async (e: FormEvent) => {
+  e.preventDefault();
+  setLoading(true);
 
-    try {
-      const res = await fetch("http://localhost:5000/api/contract", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
+  try {
+    const res = await fetch("http://legal-bakend-env.eba-qxipzvpy.ap-south-1.elasticbeanstalk.com/api/contract", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(form),
+    });
 
-      if (!res.ok) {
-        toast.error("Server error. Please try again.");
-        setLoading(false);
-        return;
-      }
-
-      const data = await res.json();
-
-      if (!data?.contract?.content) {
-        toast.error("Failed to generate contract. Try again.");
-        setLoading(false);
-        return;
-      }
-
-      setContract(data.contract.content);
-      toast.success("Contract generated successfully!");
-      goToDoc();
-    } catch (error) {
-      console.error("Error sending data:", error);
-      toast.error("Network error! Please check your connection.");
-    } finally {
+    if (!res.ok) {
+      toast.error("Server error. Please try again.");
       setLoading(false);
+      return;
     }
-  };
+
+    const data = await res.json();
+
+    const contractId = data.contractId;
+    if (!contractId) {
+      toast.error("Contract ID missing!");
+      setLoading(false);
+      return;
+    }
+
+    toast.loading("Generating contract... Please wait.");
+
+    const pollForResult = () => {
+      const interval = setInterval(async () => {
+        try {
+          const checkRes = await fetch(
+            `http://legal-bakend-env.eba-qxipzvpy.ap-south-1.elasticbeanstalk.com/api/contract/${contractId}`
+          );
+          const checkData = await checkRes.json();
+
+          if (checkData.status === "done" || checkData.status === "error") {
+            clearInterval(interval);
+            toast.dismiss();
+
+            if (checkData.status === "done") {
+              setContract(checkData.content);
+              toast.success("Contract generated successfully!");
+              goToDoc();
+            } else {
+              toast.error("Failed to generate contract.");
+            }
+          }
+        } catch (err) {
+          clearInterval(interval);
+          toast.error("Error checking contract status");
+        }
+      }, 5000);
+    };
+
+    pollForResult();
+
+  } catch (error) {
+    console.error("Error sending data:", error);
+    toast.error("Network error! Please check your connection.");
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   return (
     <div className="page-container">
